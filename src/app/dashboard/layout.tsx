@@ -10,6 +10,7 @@ const NAV = [
   { href: "/dashboard/children", label: "Children", ready: true },
   { href: "/dashboard/classrooms", label: "Classrooms", ready: true },
   { href: "/dashboard/attendance", label: "Attendance", ready: true },
+  { href: "/dashboard/daily", label: "Daily log", ready: true },
   { href: "/dashboard/fees", label: "Fees & invoices", ready: true },
   { href: "/dashboard/notices", label: "Notices", ready: true },
   { href: "/dashboard/access-requests", label: "Parent requests", ready: true },

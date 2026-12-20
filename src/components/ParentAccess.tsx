@@ -59,6 +59,29 @@ export default function ParentAccess({ child }: { child: Child }) {
     }
   }
 
+  async function remove(g: Guardian) {
+    const who = `${g.full_name || "this parent"} (${g.phone_number})`;
+    if (
+      !window.confirm(
+        `Remove app access for ${who}?\n\nThey will no longer see this child in the KidSathi app, and they leave ` +
+          "this child's message conversations. You can add them again later.",
+      )
+    )
+      return;
+    setBusy(g.user_id);
+    setError("");
+    setInfo("");
+    try {
+      await api(`/api/v1/children/${child.id}/guardians/${g.user_id}/`, { method: "DELETE" });
+      await reload();
+      setInfo(`${g.full_name || "The parent"} no longer has access to this child.`);
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy("");
+    }
+  }
+
   return (
     <div className={`${card} mt-6 flex flex-col gap-4`}>
       <div>
@@ -85,9 +108,19 @@ export default function ParentAccess({ child }: { child: Child }) {
               📞 {g.phone_number}
             </a>
           </div>
-          <button type="button" className={secondaryButton} disabled={busy === g.user_id} onClick={() => resend(g)}>
-            {sent[g.user_id] ? "✓ Invite sent" : busy === g.user_id ? "Sending…" : "📩 Send invite SMS again"}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={secondaryButton} disabled={busy === g.user_id} onClick={() => resend(g)}>
+              {sent[g.user_id] ? "✓ Invite sent" : busy === g.user_id ? "Please wait…" : "📩 Send invite SMS again"}
+            </button>
+            <button
+              type="button"
+              className="h-11 rounded-lg px-4 font-bold text-red-700 hover:bg-red-50"
+              disabled={busy === g.user_id}
+              onClick={() => remove(g)}
+            >
+              Remove access
+            </button>
+          </div>
         </div>
       ))}
 
