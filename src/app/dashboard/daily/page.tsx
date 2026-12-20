@@ -35,7 +35,7 @@ type CareLog = {
 };
 
 const AGENDA_KINDS: { value: AgendaKind; label: string; color: string }[] = [
-  { value: "activity", label: "Work cycle / activity", color: "#1F2A5C" },
+  { value: "activity", label: "Activity", color: "#1F2A5C" },
   { value: "meal", label: "Meal / snack", color: "#E9A23B" },
   { value: "rest", label: "Rest / nap", color: "#7A6FB0" },
   { value: "outdoor", label: "Outdoor", color: "#2E7D5B" },
@@ -66,10 +66,13 @@ const kindColor = (k: string) => AGENDA_KINDS.find((a) => a.value === k)?.color 
 const hhmm = (t: string | null) => (t ? t.slice(0, 5) : "");
 const isoDay = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const nowHHMM = () => {
-  const d = new Date();
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-};
+// The school is in Nepal: "today" and "now" are Nepal time, whatever the browser's clock or time zone says.
+const NEPAL_TZ = "Asia/Kathmandu";
+const nepalToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: NEPAL_TZ }).format(new Date());
+const nowHHMM = () =>
+  new Intl.DateTimeFormat("en-GB", { timeZone: NEPAL_TZ, hour: "2-digit", minute: "2-digit", hour12: false })
+    .format(new Date())
+    .slice(0, 5);
 const shiftDay = (iso: string, days: number) => {
   const d = new Date(`${iso}T12:00:00`);
   d.setDate(d.getDate() + days);
@@ -79,7 +82,7 @@ const shiftDay = (iso: string, days: number) => {
 /* ---------- page ---------- */
 
 export default function DailyLogPage() {
-  const [day, setDay] = useState(isoDay(new Date()));
+  const [day, setDay] = useState(nepalToday());
   const [classrooms, setClassrooms] = useState<Classroom[]>([]);
   const [roomId, setRoomId] = useState("");
   const [kids, setKids] = useState<Child[]>([]);
@@ -124,7 +127,7 @@ export default function DailyLogPage() {
 
   // BS date for the header (the calendar endpoint knows today; for other days we show AD only)
   useEffect(() => {
-    if (day !== isoDay(new Date())) {
+    if (day !== nepalToday()) {
       setBs("");
       return;
     }
@@ -224,8 +227,8 @@ export default function DailyLogPage() {
           <button className={secondaryButton} onClick={() => setDay(shiftDay(day, 1))} title="Next day">
             →
           </button>
-          {day !== isoDay(new Date()) && (
-            <button className={secondaryButton} onClick={() => setDay(isoDay(new Date()))}>
+          {day !== nepalToday() && (
+            <button className={secondaryButton} onClick={() => setDay(nepalToday())}>
               Today
             </button>
           )}
