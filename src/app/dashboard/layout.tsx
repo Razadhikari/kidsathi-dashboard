@@ -12,6 +12,7 @@ const NAV = [
   { href: "/dashboard/attendance", label: "Attendance", ready: true },
   { href: "/dashboard/daily", label: "Daily log", ready: true },
   { href: "/dashboard/fees", label: "Fees & invoices", ready: true },
+  { href: "/dashboard/finance", label: "Finance", ready: true },
   { href: "/dashboard/notices", label: "Notices", ready: true },
   { href: "/dashboard/access-requests", label: "Parent requests", ready: true },
   { href: "/dashboard/photos", label: "Photos", ready: true },
